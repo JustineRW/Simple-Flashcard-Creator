@@ -7,7 +7,7 @@ imageSuffixes = [".tif", ".tiff", ".jpeg", ".jpg", ".png", ".webp", ".gif"]
 overlay_image_filepath = "images\back\background_image.jpg"
 
 
-def give_image_rounded_corners(new_filepath, original_filepath, corner_mask_filepath, image_name: str):
+def add_mask_to_image(new_filepath, original_filepath, corner_mask_filepath, image_name: str):
 
     image_name = get_image_name_with_suffix(original_filepath, image_name)
     original_image_file_path = original_filepath + image_name
@@ -25,7 +25,7 @@ def give_image_rounded_corners(new_filepath, original_filepath, corner_mask_file
         if not pathlib.Path(original_image_file_path).exists():
             print(f"File {original_image_file_path} does not exist.")
         print(
-            f"Something went wrong with giving the {original_image_file_path} image rounded corners. Rounded corners skipped."
+            f"Something went wrong with giving the {original_image_file_path} image the mask {corner_mask_filepath} . Mask skipped."
         )
 
 
@@ -95,6 +95,6 @@ if __name__ == "main":
     rounded_corners_filepath = "images/originals/cornermask.png"
 
     for index, row in df.iterrows():
-        give_image_rounded_corners(filepathBack, filepathOriginalImages, rounded_corners_filepath, row["imageBack"])
-        give_image_rounded_corners(filepathFront, filepathOriginalImages, rounded_corners_filepath, row["imageFront"])
+        add_mask_to_image(filepathBack, filepathOriginalImages, rounded_corners_filepath, row["imageBack"])
+        add_mask_to_image(filepathFront, filepathOriginalImages, rounded_corners_filepath, row["imageFront"])
         make_images_transparent(filepathBack, row["imageBack"], 63)  # quarter alpha (255 is no transparency)

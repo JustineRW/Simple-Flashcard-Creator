@@ -5,7 +5,7 @@ from borb.pdf import (
 )
 
 from botanical_flashcard_creator import create_flashcards
-from image_manipulation import add_overlay, give_image_rounded_corners, make_images_transparent
+from image_manipulation import add_overlay, add_mask_to_image, make_images_transparent
 from pdf_transformer import transform_pdf_into_multiple_pages
 
 print("Initialising fonts.")
@@ -32,14 +32,15 @@ for index, row in df.iterrows():
     requires_overlay: bool = row["requiresOverlay"]
 
     if isinstance(back_image_filename, str):
-        give_image_rounded_corners(
+        add_mask_to_image(
             filepath_back, filepath_original_images, rounded_corners_filepath, back_image_filename
         )
         make_images_transparent(filepath_back, back_image_filename, chosen_transparency)
     if isinstance(front_image_filename, str):
         if requires_overlay:
-            add_overlay(filepath_front, filepath_original_images, overlay_filepath, front_image_filename, 62)
-        give_image_rounded_corners(filepath_front, filepath_front, rounded_corners_filepath, front_image_filename)
+            # for alpha, 255 is fully opaque. We're adding a very light overlay here to tint some of the pictures that have white backgrounds
+            add_overlay(filepath_front, filepath_original_images, overlay_filepath, front_image_filename, alpha=50)
+        add_mask_to_image(filepath_front, filepath_front, rounded_corners_filepath, front_image_filename)
 
 
 full_output_filepath: str = create_flashcards(

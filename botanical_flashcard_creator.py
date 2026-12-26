@@ -44,7 +44,7 @@ def create_flashcards(
     fromPageEdgeToCardOuterEdgeHeight: int = int((page_height - image_height) / 2)
     xy_padding: int = 23
     bottom_padding: int = 10
-    top_padding: int = 35
+    top_padding: int = 40
 
     print("Creating cards.")
 
@@ -80,10 +80,14 @@ def create_flashcards(
             add_family_name(xy_padding, font, botanical_data, top_padding, bottom_padding, 11)
         )
         layout_table.append_layout_element(add_species_full_name(xy_padding, font, italic_font, botanical_data, 4, 16))
+ 
+        gapBetweenExampleSpeciesAndQuote = 0 if isinstance(botanical_data.commonNames, str) else 13
+
         if isinstance(botanical_data.exampleSpecies, str):
-            layout_table.append_layout_element(add_examples(xy_padding, italic_font, botanical_data, 0, 7))
+            layout_table.append_layout_element(add_examples(xy_padding, italic_font, botanical_data, gapBetweenExampleSpeciesAndQuote, 7))
+
         layout_table.append_layout_element(add_common_names(xy_padding, font, botanical_data, 9, 13, 13))
-        layout_table.append_layout_element(add_quote(xy_padding, font, botanical_data, 1, 7))
+        layout_table.append_layout_element(add_quote(xy_padding, font, botanical_data, 1, 8))
         layout_table.append_layout_element(add_short_reference(xy_padding, font, italic_font, botanical_data, 0, 7))
         layout_table.no_borders()
 
@@ -140,7 +144,7 @@ def get_background_image(image_file_name, image_width, image_height, image_borde
     return image
 
 
-def paint_background_image(currentPage : Page, image : Image):
+def paint_background_image(currentPage: Page, image: Image):
 
     x: int = currentPage.get_size()[0] // 10
     y: int = currentPage.get_size()[1] // 10
@@ -155,7 +159,9 @@ def paint_background_image(currentPage : Page, image : Image):
     return currentPage
 
 
-def create_image_via_file_ref(image_filepath, image_width : int, image_height : int, image_border_colour, image_border_width : int):
+def create_image_via_file_ref(
+    image_filepath, image_width: int, image_height: int, image_border_colour, image_border_width: int
+):
     return Image(
         bytes_path_pil_image_or_url=pathlib.Path(image_filepath),
         size=(image_width, image_height),
@@ -223,17 +229,17 @@ def add_short_reference(
     quoteAuthorLastName = Chunk("")
     quoteYearPublished = Chunk("")
     quotePublicationTitle = Chunk("")
-    separating_comma = Chunk(", ")
+    separating_comma = Chunk(", ", font_size=font_size, font=font)
 
     if isinstance(botanical_data.quoteAuthorFirstName, str):
         quoteAuthorFirstName = Chunk(
-            clean_text(botanical_data.quoteAuthorFirstName) + " ",
+            clean_text(botanical_data.quoteAuthorFirstName),
             font_size=font_size,
             font=font,
         )
     if isinstance(botanical_data.quoteAuthorLastName, str):
         quoteAuthorLastName = Chunk(
-            clean_text(botanical_data.quoteAuthorLastName),
+            " " + clean_text(botanical_data.quoteAuthorLastName),
             font_size=font_size,
             font=font,
         )
@@ -250,10 +256,14 @@ def add_short_reference(
             font=font,
         )
 
+    if botanical_data.quoteAuthorFirstName == "" and botanical_data.quoteAuthorLastName == "":
+        separating_comma = Chunk("")
+
     paragraph = HeterogeneousParagraph(
         [
             quoteAuthorFirstName,
             quoteAuthorLastName,
+            separating_comma,
             quoteYearPublished,
             separating_comma,
             quotePublicationTitle,
@@ -269,14 +279,15 @@ def add_short_reference(
     return paragraph
 
 
-def add_quote(internal_padding, font, botanical_data : Botanical_Flashcard, bottomPadding, font_size):
+def add_quote(internal_padding, font, botanical_data: Botanical_Flashcard, bottomPadding, font_size):
     # TODO write a function for splitting quotes so that species names are correctly italised
     open_and_closing_quote_mark = Chunk('"', font=font, font_size=font_size)
     quote = clean_text(str(botanical_data.quote))
-    max_quote_length = 700
+    max_quote_length = 800
 
     if len(quote) > max_quote_length:  # truncate if too long
         quote = quote[:max_quote_length] + "..."
+
     quote_chunk = Chunk(quote, font=font, font_color=X11Color.BLACK, font_size=font_size)
 
     paragraph = HeterogeneousParagraph(
@@ -292,7 +303,9 @@ def add_quote(internal_padding, font, botanical_data : Botanical_Flashcard, bott
     return paragraph
 
 
-def add_common_names(internal_padding, font, botanical_data : Botanical_Flashcard, top_padding, bottom_padding, font_size):
+def add_common_names(
+    internal_padding, font, botanical_data: Botanical_Flashcard, top_padding, bottom_padding, font_size
+):
 
     if not isinstance(botanical_data.commonNames, str):
         return Paragraph(text="")
@@ -324,7 +337,7 @@ def add_common_names(internal_padding, font, botanical_data : Botanical_Flashcar
     return paragraph
 
 
-def add_examples(internal_padding, italic_font, botanical_data : Botanical_Flashcard, bottomPadding, font_size):
+def add_examples(internal_padding, italic_font, botanical_data: Botanical_Flashcard, bottomPadding, font_size):
     example_species_list = str(botanical_data.exampleSpecies).split(",")
     genus_name = str(botanical_data.genus)
     shortened_species_list = replace_genus_with_initial(example_species_list, genus_name)
@@ -360,7 +373,9 @@ def replace_genus_with_initial(example_species_list, genus_name):
     return shortened_species_list
 
 
-def add_species_full_name(internal_padding, font, italic_font, botanical_data : Botanical_Flashcard, bottom_padding, font_size):
+def add_species_full_name(
+    internal_padding, font, italic_font, botanical_data: Botanical_Flashcard, bottom_padding, font_size
+):
 
     full_name = get_species_full_name_or_plural(str(botanical_data.genus), str(botanical_data.species))
     chunk_list = [Chunk(full_name, font=italic_font, font_color=X11Color.BLACK, font_size=font_size)]
@@ -389,7 +404,9 @@ def add_species_full_name(internal_padding, font, italic_font, botanical_data : 
     return paragraph
 
 
-def add_family_name(internal_padding, font, botanical_data : Botanical_Flashcard, top_padding, bottom_padding, font_size):
+def add_family_name(
+    internal_padding, font, botanical_data: Botanical_Flashcard, top_padding, bottom_padding, font_size
+):
 
     table_row_count = 1
     table = FixedColumnWidthTable(number_of_columns=1, number_of_rows=table_row_count)
