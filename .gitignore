@@ -3,3 +3,4 @@ images/back/*
 images/originals/*
 output/*
 /__pycache__/* 
+.env

@@ -87,7 +87,7 @@ def create_flashcards(
             layout_table.append_layout_element(add_examples(xy_padding, italic_font, botanical_data, gapBetweenExampleSpeciesAndQuote, 7))
 
         layout_table.append_layout_element(add_common_names(xy_padding, font, botanical_data, 9, 13, 13))
-        layout_table.append_layout_element(add_quote(xy_padding, font, botanical_data, 1, 8))
+        layout_table.append_layout_element(add_quote(xy_padding, font, botanical_data, 1, 7))
         layout_table.append_layout_element(add_short_reference(xy_padding, font, italic_font, botanical_data, 0, 7))
         layout_table.no_borders()
 
@@ -137,7 +137,7 @@ def get_background_image(image_file_name, image_width, image_height, image_borde
                 image_border_width,
             )
         else:
-            print(f"Background image for {image_file_name!s} not found. Background will be left blank.")
+            print(f"Background image for {image_file_name!s} at '{image_filepath}' not found. Background will be left blank.")
     else:
         print(f"No background image name listed for {image_file_name!s}. Background will be left blank.")
 
@@ -230,6 +230,7 @@ def add_short_reference(
     quoteYearPublished = Chunk("")
     quotePublicationTitle = Chunk("")
     separating_comma = Chunk(", ", font_size=font_size, font=font)
+    year_title_separating_comma = Chunk(", ", font_size=font_size, font=font)
 
     if isinstance(botanical_data.quoteAuthorFirstName, str):
         quoteAuthorFirstName = Chunk(
@@ -249,15 +250,20 @@ def add_short_reference(
             font_size=font_size,
             font=italic_font,
         )
-    if isinstance(botanical_data.quoteYearPublished, str):
+    if botanical_data.quoteYearPublished != "":
         quoteYearPublished = Chunk(
-            " (" + clean_text(botanical_data.quoteYearPublished) + ")",
+            " (" + clean_text(str(botanical_data.quoteYearPublished)) + ")",
             font_size=font_size,
             font=font,
         )
 
-    if botanical_data.quoteAuthorFirstName == "" and botanical_data.quoteAuthorLastName == "":
-        separating_comma = Chunk("")
+    if quotePublicationTitle.get_text() == "":
+        year_title_separating_comma = Chunk("", font_size=font_size, font=font)
+        quoteAuthorFirstName = Chunk(
+            clean_text(botanical_data.quoteAuthorFirstName),
+            font_size=font_size,
+            font=italic_font,
+        )
 
     paragraph = HeterogeneousParagraph(
         [
@@ -265,7 +271,7 @@ def add_short_reference(
             quoteAuthorLastName,
             separating_comma,
             quoteYearPublished,
-            separating_comma,
+            year_title_separating_comma,
             quotePublicationTitle,
         ],
         text_alignment=LayoutElement.TextAlignment.LEFT,

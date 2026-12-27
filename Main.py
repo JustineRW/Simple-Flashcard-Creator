@@ -5,7 +5,7 @@ from borb.pdf import (
 )
 
 from botanical_flashcard_creator import create_flashcards
-from image_manipulation import add_overlay, add_mask_to_image, make_images_transparent
+from image_manipulation import add_mask_to_image, add_overlay, make_images_transparent
 from pdf_transformer import transform_pdf_into_multiple_pages
 
 print("Initialising fonts.")
